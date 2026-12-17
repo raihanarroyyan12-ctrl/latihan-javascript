@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soal 4 - Dropdown List Dinamis</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 450px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: bold;
+    }
+    select {
+      width: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+    }
+    .hasil {
+      margin-top: 16px;
+      padding: 10px;
+      background-color: #f4f4f4;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+  <h2>Dropdown List Dinamis</h2>
+
+  <div class="form-group">
+    <label for="jenisProduk">Jenis Produk</label>
+    <select id="jenisProduk">
+      <option value="">-- Pilih Jenis Produk --</option>
+      <option value="Desktop">Desktop</option>
+      <option value="Laptop">Laptop</option>
+      <option value="Smartphone">Smartphone</option>
+      <option value="Tablet">Tablet</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="merk">Merk</label>
+    <select id="merk" disabled>
+      <option value="">-- Pilih Merk --</option>
+    </select>
+  </div>
+
+  <div id="hasilPilihan" class="hasil">
+    Pilihan saat ini: belum ada
+  </div>
+
+  <script>
+    const daftarMerk = {
+      Desktop: ["Dell", "HP", "Lenovo", "Acer", "Apple iMac"],
+      Laptop: ["Asus", "Lenovo", "HP", "Acer", "Apple MacBook"],
+      Smartphone: ["Samsung", "Apple iPhone", "Xiaomi", "Oppo", "Vivo"],
+      Tablet: ["Apple iPad", "Samsung Galaxy Tab", "Xiaomi Pad", "Huawei MatePad"]
+    };
+
+    const selectJenis = document.getElementById("jenisProduk");
+    const selectMerk = document.getElementById("merk");
+    const hasilPilihan = document.getElementById("hasilPilihan");
+
+    selectJenis.addEventListener("change", function () {
+      const jenis = this.value;
+      selectMerk.innerHTML = '<option value="">-- Pilih Merk --</option>';
+
+      if (jenis && daftarMerk[jenis]) {
+        daftarMerk[jenis].forEach(function (merk) {
+          const option = document.createElement("option");
+          option.value = merk;
+          option.textContent = merk;
+          selectMerk.appendChild(option);
+        });
+        selectMerk.disabled = false;
+      } else {
+        selectMerk.disabled = true;
+      }
+
+      tampilkanPilihan();
+    });
+
+    selectMerk.addEventListener("change", tampilkanPilihan);
+
+    function tampilkanPilihan() {
+      const jenis = selectJenis.value;
+      const merk = selectMerk.value;
+
+      if (jenis && merk) {
+        hasilPilihan.textContent = "Pilihan saat ini: " + jenis + " - " + merk;
+      } else if (jenis) {
+        hasilPilihan.textContent = "Pilihan saat ini: " + jenis + " (merk belum dipilih)";
+      } else {
+        hasilPilihan.textContent = "Pilihan saat ini: belum ada";
+      }
+    }
+  </script>
+</body>
+</html>

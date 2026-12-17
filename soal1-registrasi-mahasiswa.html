@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Soal 1 - Form Registrasi Mahasiswa</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 450px;
+      margin: 40px auto;
+      padding: 0 16px;
+    }
+    h2 {
+      margin-bottom: 16px;
+    }
+    .form-group {
+      margin-bottom: 14px;
+      position: relative;
+    }
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-weight: bold;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 8px;
+      box-sizing: border-box;
+    }
+    button {
+      padding: 10px 18px;
+      cursor: pointer;
+    }
+    .rekomendasi-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border: 1px solid #ccc;
+      border-top: none;
+      background: #fff;
+      position: absolute;
+      width: 100%;
+      box-sizing: border-box;
+      z-index: 10;
+      display: none;
+    }
+    .rekomendasi-list li {
+      padding: 8px;
+      cursor: pointer;
+    }
+    .rekomendasi-list li:hover {
+      background-color: #f0f0f0;
+    }
+    .error {
+      color: red;
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .sukses {
+      margin-top: 16px;
+      padding: 10px;
+      background-color: #e6f4ea;
+      border: 1px solid #34a853;
+      color: #137333;
+      white-space: pre-line;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h2>Form Registrasi Mahasiswa</h2>
+
+  <form id="formRegistrasi" novalidate>
+    <div class="form-group">
+      <label for="nama">Nama Mahasiswa</label>
+      <input type="text" id="nama" placeholder="Masukkan nama lengkap">
+      <div class="error" id="errorNama"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="nim">NIM / NRP</label>
+      <input type="text" id="nim" placeholder="Masukkan NIM/NRP (angka)">
+      <div class="error" id="errorNim"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="matkul">Mata Kuliah</label>
+      <input type="text" id="matkul" placeholder="Masukkan nama mata kuliah">
+      <div class="error" id="errorMatkul"></div>
+    </div>
+
+    <div class="form-group">
+      <label for="dosen">Nama Dosen</label>
+      <input type="text" id="dosen" placeholder="Ketik nama dosen..." autocomplete="off">
+      <ul id="rekomendasiDosen" class="rekomendasi-list"></ul>
+      <div class="error" id="errorDosen"></div>
+    </div>
+
+    <button type="submit">Daftar</button>
+  </form>
+
+  <div id="pesanSukses" class="sukses"></div>
+
+  <script>
+    const daftarDosen = [
+      "Dr. Ahmad Fauzi, S.Kom., M.T.",
+      "Dr. Budi Santoso, M.Kom.",
+      "Ir. Citra Lestari, M.Sc.",
+      "Dewi Anggraini, S.T., M.Kom.",
+      "Prof. Eko Prasetyo, Ph.D.",
+      "Fajar Nugroho, S.Kom., M.T.",
+      "Gita Permata, M.Cs.",
+      "Hendra Wijaya, S.T., M.T."
+    ];
+
+    const inputDosen = document.getElementById("dosen");
+    const listRekomendasi = document.getElementById("rekomendasiDosen");
+    const form = document.getElementById("formRegistrasi");
+    const pesanSukses = document.getElementById("pesanSukses");
+
+    // Menampilkan rekomendasi nama dosen saat mengetik
+    inputDosen.addEventListener("input", function () {
+      const kataKunci = this.value.trim().toLowerCase();
+      listRekomendasi.innerHTML = "";
+
+      if (kataKunci === "") {
+        listRekomendasi.style.display = "none";
+        return;
+      }
+
+      const hasil = daftarDosen.filter(function (nama) {
+        return nama.toLowerCase().includes(kataKunci);
+      });
+
+      if (hasil.length === 0) {
+        listRekomendasi.style.display = "none";
+        return;
+      }
+
+      hasil.forEach(function (nama) {
+        const item = document.createElement("li");
+        item.textContent = nama;
+        item.addEventListener("click", function () {
+          inputDosen.value = nama;
+          listRekomendasi.style.display = "none";
+        });
+        listRekomendasi.appendChild(item);
+      });
+
+      listRekomendasi.style.display = "block";
+    });
+
+    // Sembunyikan rekomendasi jika klik di luar input dosen
+    document.addEventListener("click", function (e) {
+      if (e.target !== inputDosen) {
+        listRekomendasi.style.display = "none";
+      }
+    });
+
+    // Validasi input saat form disubmit
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const nama = document.getElementById("nama").value.trim();
+      const nim = document.getElementById("nim").value.trim();
+      const matkul = document.getElementById("matkul").value.trim();
+      const dosen = inputDosen.value.trim();
+
+      // Reset pesan error dan sukses
+      document.getElementById("errorNama").textContent = "";
+      document.getElementById("errorNim").textContent = "";
+      document.getElementById("errorMatkul").textContent = "";
+      document.getElementById("errorDosen").textContent = "";
+      pesanSukses.style.display = "none";
+
+      let valid = true;
+
+      if (nama === "") {
+        document.getElementById("errorNama").textContent = "Nama mahasiswa wajib diisi.";
+        valid = false;
+      }
+
+      if (nim === "") {
+        document.getElementById("errorNim").textContent = "NIM/NRP wajib diisi.";
+        valid = false;
+      } else if (!/^\d+$/.test(nim)) {
+        document.getElementById("errorNim").textContent = "NIM/NRP harus berupa angka.";
+        valid = false;
+      }
+
+      if (matkul === "") {
+        document.getElementById("errorMatkul").textContent = "Mata kuliah wajib diisi.";
+        valid = false;
+      }
+
+      if (dosen === "") {
+        document.getElementById("errorDosen").textContent = "Nama dosen wajib diisi.";
+        valid = false;
+      }
+
+      if (valid) {
+        pesanSukses.textContent =
+          "Registrasi Berhasil!\n" +
+          "Nama: " + nama + "\n" +
+          "NIM/NRP: " + nim + "\n" +
+          "Mata Kuliah: " + matkul + "\n" +
+          "Dosen: " + dosen;
+        pesanSukses.style.display = "block";
+        form.reset();
+      }
+    });
+  </script>
+</body>
+</html>
